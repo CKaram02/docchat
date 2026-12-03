@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function Chat({ documentId }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+useEffect(() => {
+  if (!documentId) return;
+  fetch(`/api/history?documentId=${documentId}`, { credentials: 'include' })
+    .then((r) => r.json())
+    .then((data) =>
+      setMessages(data.history.map((m) => ({ role: m.role, text: m.text })))
+    );
+}, [documentId]);
 
   async function send(e) {
     e.preventDefault();
@@ -56,10 +65,9 @@ function Chat({ documentId }) {
         <button disabled={loading}>Ask</button>
       </form>
       <p className="disclaimer">
-        Answers are AI-generated from the file you uploaded and may be inaccurate — always check
-        against the original. This is a student course project; your uploaded text is sent to
-        Google's Gemini API, so don't upload sensitive or copyrighted material you don't have the
-        right to use.
+        <p>
+  Answers are AI-generated from the file you uploaded and may be inaccurate — always check against the original. This is a student course project; your uploaded text is sent to Groq's API, so don't upload sensitive or copyrighted material you don't have the right to use.
+</p>
       </p>
     </section>
   );
